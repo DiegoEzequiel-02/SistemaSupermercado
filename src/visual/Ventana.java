@@ -32,17 +32,20 @@ public class Ventana extends JFrame{
 	private JLabel lblDescuento;
 	private JLabel lblTotal;
 	private int filaSeleccionada = -1;
+	private CatalogoProductos catalogo;
 
-	public Ventana(Pago pago) {
+	public Ventana(Pago pago, CatalogoProductos catalogo) {
 		this.setSize(1115,720);
 		this.setResizable(false);
 		this.setTitle("Sistema de supermercado");
 		this.setDefaultCloseOperation(EXIT_ON_CLOSE);
 		this.setLocationRelativeTo(null);
 		
+		
 		Image icono = Toolkit.getDefaultToolkit().getImage(getClass().getResource("/recursos/chango.png"));
 		setIconImage(icono);
 		this.pago = pago;
+		this.catalogo = catalogo;
 		
 		crearPanel();
 		establecerEtiquetas();
@@ -154,7 +157,7 @@ public class Ventana extends JFrame{
 	            return;
 	        }
 
-	        Producto encontrado = buscarPorCodigoDeBarras(codigo);
+	        Producto encontrado = catalogo.buscarPorCodigo(codigo);
 
 	        if (encontrado != null) {
 	            pago.agregarACompra(encontrado, cantidad);
@@ -463,22 +466,6 @@ public class Ventana extends JFrame{
 	    lblDescuento.setText(String.format("$ %.2f", ajuste));
 	    lblTotal.setText(String.format("$ %.2f", total));
 	}
-
-	private List<Producto> catalogo = List.of(
-			new Producto("2737213237","ROCKLETS CHOCOLATE 120 GRS",5290),
-			new Producto("7123213812","MANTECOL 253 GRS",5500),
-			new Producto("8127831823","PAN DULCE BETULAR PATISSERIE",56000),
-			new Producto("1927718214","SIDRA DEL VALLE 720 ML",3700),
-			new Producto("4721812312","PAN DULCE DON SATUR SIN FRUTAS",2719.6f)
-		);
-
-	private Producto buscarPorCodigoDeBarras(String codigo) {
-		for(Producto p: catalogo) {
-			if(p.getCodigo().equals(codigo)) 
-				return p;			
-		}
-		return null;
-	}
 	
 	private void resaltarFilaSeleccionada() {
 	    int indexPanel = 0;
@@ -624,7 +611,6 @@ public class Ventana extends JFrame{
 
 	    // acción al cambiar selección
 	    comboCaja.addActionListener(e -> {
-	        String cajaSeleccionada = (String) comboCaja.getSelectedItem();
 	        nuevaVenta();
 	    });
 	    
@@ -645,7 +631,6 @@ public class Ventana extends JFrame{
 	    comboCajero.setBounds(210, 12, 90, 25);
 
 	    comboCajero.addActionListener(e -> {
-	    	Cajero cajeroSeleccionado = (Cajero) comboCajero.getSelectedItem();
 	        nuevaVenta();
 	    });
 	    
